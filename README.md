@@ -333,15 +333,21 @@ Each CSV file contains:
 - `format`: Game format code
 - `deck1_json`: First player's deck (JSON)
 - `deck2_json`: Second player's deck (JSON) 
-- `player1_name`: First player's name (hashed)
-- `player2_name`: Second player's name (hashed)
 - `created_at`: When the game was played
 - `deck1_id_hash`: Hashed deck ID
 - `deck2_id_hash`: Hashed deck ID
 
+> **🔒 Player IDs have been removed.** Since November 29, 2026, the CSV files no
+> longer include the `player1_name` and `player2_name` columns. Those columns
+> held hashed player names, but a hash stays the same from game to game. Even
+> without seeing a real name, anyone could follow the same player across days
+> and months. We removed them to protect players' privacy. Files created before
+> that date may still include the two columns, so if your code reads them, make
+> it work without them.
+
 ### Example of a Game Row
 
-Example of a game row (deck and player IDs are hashed):
+Example of a game row:
 
 ```python
 game_data_example = {
@@ -400,9 +406,7 @@ game_data_example = {
     },
     
     "format": 0,
-    "game_id": 1457651,
-    "player1_name": "f3c0a079f77d425787e0b4d875858c22fe855326f94010026cd13f043b38cad9",
-    "player2_name": "5bc1c30eaab47dc8c6cf5878a98f79279850f34a2bc0d7de30613777675967f6"
+    "game_id": 1457651
 }
 ```
 
