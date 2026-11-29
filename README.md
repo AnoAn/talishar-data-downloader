@@ -334,8 +334,8 @@ Each CSV file contains:
 - `deck1_json`: First player's deck (JSON)
 - `deck2_json`: Second player's deck (JSON) 
 - `created_at`: When the game was played
-- `deck1_id_hash`: Hashed deck ID
-- `deck2_id_hash`: Hashed deck ID
+- `deck1_id`, `deck2_id`: **Not available.** These columns are always `-`.
+  The data contains no deck IDs (since March 2026), so you can ignore them.
 
 > **🔒 Player IDs have been removed.** Since November 29, 2026, the CSV files no
 > longer include the `player1_name` and `player2_name` columns. Those columns
@@ -353,7 +353,7 @@ Example of a game row:
 game_data_example = {
     "created_at": "2025-11-03 02:00:29",
     
-    "deck1_id_hash": "8ce52e72ce8e23e9ba40e65b21cb74232ad01e5f683dab81552751cf61bf1c87", !THESE HAVE RECENTLY BEEN REMOVED!
+    "deck1_id": "-",  # always "-": deck IDs are not available
     "deck1_json": {
         "turns": 5,
         "gameId": 1457651,
@@ -379,7 +379,7 @@ game_data_example = {
         ...
     },
     
-    "deck2_id_hash": "f2a895bd5cebeaa146ae1ed87f2e29f3b40cc433e616715eb5954ceac1004c1f",
+    "deck2_id": "-",
     "deck2_json": {
         "turns": 5,
         "gameId": 1457651,
