@@ -9,6 +9,8 @@ A **community-supported** Python tool to download public Flesh and Blood game da
 
 > **📦 Daily Download Limit:** Each API key can download up to **2 GB of CSV files per day** (resets at 00:00 UTC). That's roughly 15 full days of Classic Constructed.
 
+> **📢 Stay up to date:** Every change to the data (for example a removed or renamed column) is listed under [Data changes](#data-changes) and announced as a [release](https://github.com/AnoAn/talishar-data-downloader/releases). To get an email for each one, click **Watch → Custom → Releases** at the top of this page (needs a GitHub account). Or add this feed to any RSS reader: `https://github.com/AnoAn/talishar-data-downloader/releases.atom`
+
 ---
 
 ## 🚀 Quick Start (4 Steps)
@@ -329,7 +331,10 @@ else:
 ## 📊 What Data Do You Get?
 
 Each CSV file contains:
-- `game_id`: Unique game identifier
+- `game_guid`: **Unique game identifier.** Use this to identify games. Older
+  games have a UUID here; games since November 29, 2026 have a 64-character hash.
+- `game_id`: Talishar's game number. **Empty for games since November 29, 2026**,
+  so use `game_guid` instead.
 - `format`: Game format code
 - `deck1_json`: First player's deck (JSON)
 - `deck2_json`: Second player's deck (JSON) 
@@ -344,6 +349,18 @@ Each CSV file contains:
 > and months. We removed them to protect players' privacy. Files created before
 > that date may still include the two columns, so if your code reads them, make
 > it work without them.
+
+### Data changes
+
+Changes to the data, newest first. Each one is also announced as a
+[release](https://github.com/AnoAn/talishar-data-downloader/releases). To get
+notified, see "Stay up to date" at the top of this page.
+
+| Date | Change |
+|---|---|
+| November 29, 2026 | `player1_name` and `player2_name` removed (see the note above). |
+| November 29, 2026 | `game_id` and `game_name` are empty for new games, because Talishar changed how it sends game IDs. Use `game_guid` to identify games. |
+| March 2026 | `deck1_id` and `deck2_id` are always `-`. Talishar stopped providing deck IDs. |
 
 ### Example of a Game Row
 
