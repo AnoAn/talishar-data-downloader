@@ -132,7 +132,7 @@ def main() -> None:
         print("🎉 All tests passed! You're ready to download data.")
         print("\nNext steps:")
         print("1. Make sure your API key is correct in .env")
-        print("2. Run: python examples/simple_download.py")
+        print("2. Run: python examples/download_csv_single_day.py")
     else:
         print("❌ Some tests failed. Please fix the issues above.")
         print("\nFor help, check the README.md file")

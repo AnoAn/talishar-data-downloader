@@ -74,8 +74,8 @@ def main() -> None:
     print("=" * 40)
 
     # Check Python version
-    if sys.version_info < (3, 7):
-        print("❌ Python 3.7 or higher is required")
+    if sys.version_info < (3, 8):
+        print("❌ Python 3.8 or higher is required")
         print(f"   Current version: {sys.version}")
         sys.exit(1)
 
@@ -99,7 +99,7 @@ def main() -> None:
     print("\n🎉 Setup completed successfully!")
     print("\nNext steps:")
     print("1. Edit .env and add your API key")
-    print("2. Run: python examples/simple_download.py")
+    print("2. Run: python examples/download_csv_single_day.py")
     print("\nFor help, check the README.md file")
 
 

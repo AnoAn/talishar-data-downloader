@@ -33,8 +33,8 @@ After reaching out, please fill this quick form so I can track usage and send yo
 ### 2. Set Up the Project
 ```bash
 # Download this repository
-git clone https://github.com/yourusername/fab-talishar-data-download.git
-cd fab-talishar-data-download
+git clone https://github.com/AnoAn/talishar-data-downloader.git
+cd talishar-data-downloader
 
 # Install Python dependencies
 pip install -r requirements.txt
@@ -53,11 +53,11 @@ FORMAT_CODE = "0"    # Game format (see table below)
 
 ### 4. Download Data
 ```bash
-# Run the new example (recommended)
+# Download one day
 python examples/download_csv_single_day.py
 
-# Or use the legacy date range example
-python examples/simple_download.py
+# Or download several days in a row
+python examples/download_date_range.py
 ```
 
 That's it! Your data will be saved in the `data/` folder.
@@ -66,44 +66,46 @@ That's it! Your data will be saved in the `data/` folder.
 ## 📁 What's Included
 
 ```
-fab-talishar-data-download/
+talishar-data-downloader/
 ├── examples/
-│   ├── download_csv_single_day.py  # 👈 NEW! Recommended - Single day CSV downloads
-│   ├── simple_download.py          # Legacy - Date range downloads
+│   ├── download_csv_single_day.py  # 👈 Start here: downloads one day
+│   └── download_date_range.py      # Downloads several days in a row
 ├── src/
-│   └── talishar_downloader/    # The main code (you don't need to touch this)
-├── data/                       # Your downloaded files go here
-├── .env.example               # Template for your API key
-├── requirements.txt           # Python dependencies
-└── README.md                 # This file
+│   └── talishar_downloader/        # The main code (you don't need to touch this)
+├── data/                           # Your downloaded files go here (created on first download)
+├── .env.example                    # Template for your API key
+├── requirements.txt                # Python dependencies
+├── setup.py                        # Optional: installs dependencies and creates .env
+├── test_setup.py                   # Optional: checks your setup
+└── README.md                       # This file
 ```
 
-## 🆕 New API Endpoint (Recommended)
+## 🔌 The API
 
-> **We're moving to a new API!** The new `/download_csv` endpoint provides pre-generated CSV files for single-day downloads. This is faster and more efficient. The legacy API (`/get_results_blob`) is still available but we recommend migrating to the new endpoint.
+All downloads use one endpoint, `/v1/download_csv`. It serves pre-generated CSV files, one per game format and day.
 
-### New API: `/v1/download_csv`
+### `/v1/download_csv`
 
-The new endpoint provides pre-generated CSV files for a single day. It accepts:
+It accepts:
 - `format` (optional): Game format identifier (e.g., "0", "1", "2"). Defaults to "0"
 - `date` (optional): Date in YYYY-MM-DD format (e.g., "2026-11-20"), within the last 180 days. If not provided, returns the latest available date for the format
 
 **Response includes:**
 - `download_url`: Temporary SAS URL for downloading the CSV file
-- `expires_at`: ISO 8601 timestamp when the URL expires
+- `expires_at`: ISO 8601 timestamp when the URL expires. Links are valid for **2 minutes**, so download right away
 - `blob_name`: Name of the blob file
 - `format`: Game format identifier
 - `date`: Requested or latest available date
 - `version`: API version
 
-> **📅 Current Day Updates:** For the current day only, data is updated hourly. If you query the same date multiple times throughout the day, the file will be updated with new data until midnight. After midnight, the data for that date becomes final and will no longer be updated.
+> **📅 Current Day Updates:** For the current day only, the file is refreshed every 5 minutes. If you query the same date multiple times throughout the day, the file will be updated with new data until midnight. After midnight, the data for that date becomes final and will no longer be updated.
 
 > **📦 Daily Download Limit:** Each API key can download up to **2 GB of CSV files per day**, and the counter resets at **00:00 UTC**. Every download link you request counts the file's full size, even if you request the same file twice, so keep the files you've downloaded instead of fetching them again. Once you're over the limit, the API responds with `429` until the reset.
 
-**Quick Start with New API:**
+**Quick Start:**
 
 ```bash
-# Use the new example script
+# Use the example script
 python examples/download_csv_single_day.py
 ```
 
@@ -171,11 +173,11 @@ Choose any format you want:
 | "14" | Silver Age |
 | "15" | Competitive Silver Age |
 | "16" | Open Silver Age |
-| "-1" | Clash |
+| "-1" | Clash ->> NO CSV FILES |
 
 ## 📝 How to Use
 
-### Option 1: New API - Single Day CSV (Recommended)
+### Option 1: Download One Day
 
 1. Open `examples/download_csv_single_day.py`
 2. Pick your format. The date defaults to yesterday (UTC), the most recent complete day; to choose another day, set it to any date within the last 180 days:
@@ -187,7 +189,20 @@ Choose any format you want:
 
 3. Run: `python examples/download_csv_single_day.py`
 
-### Option 2: Use the New API in Your Own Script
+### Option 2: Download Several Days
+
+1. Open `examples/download_date_range.py`
+2. Pick your format. By default it downloads the last 3 complete days; to choose other days, set dates within the last 180 days:
+   ```python
+   START_DATE = "2026-11-18"
+   END_DATE = "2026-11-20"
+   FORMAT_CODE = "0"    # Format code (see table above)
+   ```
+   _Note:_ The script downloads one file per day, and each file counts toward your daily download limit (2 GB), so keep the range small.
+
+3. Run: `python examples/download_date_range.py`
+
+### Option 3: Use the API in Your Own Script
 
 ```python
 import requests
@@ -216,22 +231,7 @@ if response.status_code == 200:
     print("Download complete!")
 ```
 
-### Option 3: Legacy API - Date Range Downloads
-
-> **Note:** The legacy API is still available but we recommend using the new `/download_csv` endpoint for single-day downloads. The legacy API is useful if you need date ranges.
-
-1. Open `examples/simple_download.py`
-2. Change these lines to what you want:
-   ```python
-   START_DATE = "2025-06-05"  # Your start date
-   END_DATE = "2025-06-08"    # Your end date  
-   FORMAT_CODE = "0"          # Format code (see table above)
-   ```
-   _Note:_ max 3 days per call. Only the last 180 days of data are available.
-
-3. Run: `python examples/simple_download.py`
-
-Or use the Python library:
+### Option 4: Use the Python Library
 
 ```python
 from src.talishar_downloader import TalisharDownloader
@@ -245,10 +245,9 @@ api_key = os.getenv("FUNCTION_API_KEY")
 # Create downloader
 downloader = TalisharDownloader(api_key)
 
-# Download data
-success = downloader.download_data(
-    start_date="2025-06-05",
-    end_date="2025-06-08", 
+# Download one day
+success = downloader.download_csv_single_day(
+    date="2026-11-20",
     format_code="0",  # Classic Constructed
     output_dir="my_data"
 )
@@ -257,90 +256,24 @@ if success:
     print("Download complete!")
 ```
 
----
-
-## 🔄 Legacy API Documentation
-
-> **Legacy API:** The `/get_results_blob` endpoint is still available but we're moving to the new `/download_csv` endpoint. This section is preserved for reference.
-
-### Legacy API: `/get_results_blob`
-
-The legacy endpoint supports date range queries. It accepts:
-- `format`: Game format identifier (e.g., "0", "1", "2")
-- `start_date`: Start date in YYYY-MM-DD format
-- `end_date`: End date in YYYY-MM-DD format (max 3 days per call)
-- `days`: Alternative to date range - number of days back from today
-
-#### Legacy cURL Examples
-
-**Download Classic Constructed data for a date range:**
-```bash
-# Step 1: Get download URL
-curl -X GET "https://fab-insights.azurewebsites.net/api/get_results_blob?format=0&start_date=2025-06-05&end_date=2025-06-08" \
-     -H "x-functions-key: YOUR_API_KEY" \
-     --output response.json
-
-# Step 2: Extract download URL from response and download CSV
-DOWNLOAD_URL=$(cat response.json | grep -o '"download_url":"[^"]*"' | cut -d'"' -f4)
-curl -X GET "$DOWNLOAD_URL" --output talishar_data.csv
-```
-
-**Download Blitz data for last 3 days:**
-```bash
-curl -X GET "https://fab-insights.azurewebsites.net/api/get_results_blob?format=2&days=3" \
-     -H "x-functions-key: YOUR_API_KEY" \
-     --output response.json
-```
-
-#### Legacy Python requests Example
-
-```python
-import requests
-
-# Your API key
-api_key = "YOUR_API_KEY"
-
-# Step 1: Get download URL
-response = requests.get(
-    "https://fab-insights.azurewebsites.net/api/get_results_blob",
-    params={
-        "format": "0",  # Classic Constructed
-        "start_date": "2025-06-05",
-        "end_date": "2025-06-08"
-    },
-    headers={"x-functions-key": api_key}
-)
-
-if response.status_code == 200:
-    data = response.json()
-    download_url = data["download_url"]
-    
-    # Step 2: Download CSV
-    csv_response = requests.get(download_url)
-    
-    if csv_response.status_code == 200:
-        with open("talishar_data.csv", "wb") as f:
-            f.write(csv_response.content)
-        print("Data downloaded successfully!")
-    else:
-        print("Failed to download CSV")
-else:
-    print(f"API Error: {response.status_code}")
-```
-
 ## 📊 What Data Do You Get?
 
-Each CSV file contains:
-- `game_guid`: **Unique game identifier.** Use this to identify games. Older
-  games have a UUID here; games since November 29, 2026 have a 64-character hash.
+Each CSV file has 13 columns:
 - `game_id`: Talishar's game number. **Empty for games since November 29, 2026**,
   so use `game_guid` instead.
-- `format`: Game format code
-- `deck1_json`: First player's deck (JSON)
-- `deck2_json`: Second player's deck (JSON) 
-- `created_at`: When the game was played
+- `game_name`: Talishar's game name. **Empty for games since November 29, 2026.**
+- `game_guid`: **Unique game identifier.** Use this to identify games. Older
+  games have a UUID here; games since November 29, 2026 have a 64-character hash.
+- `format`: Game format code (see the Game Formats table above)
 - `deck1_id`, `deck2_id`: **Not available.** These columns are always `-`.
   The data contains no deck IDs (since March 2026), so you can ignore them.
+- `deck1_json`: First player's deck (JSON)
+- `deck2_json`: Second player's deck (JSON)
+- `created_at`: When the game was played
+- `count_winner_deck`: Cards left in the winner's deck when the game ended
+- `count_loser_deck`: Cards left in the loser's deck when the game ended
+- `is_public`: `True` for a public game, `False` for a private one
+- `conceded`: `True` if the game ended with a player conceding
 
 > **🔒 Player IDs have been removed.** Since November 29, 2026, the CSV files no
 > longer include the `player1_name` and `player2_name` columns. Those columns
@@ -423,7 +356,13 @@ game_data_example = {
     },
     
     "format": 0,
-    "game_id": 1457651
+    "game_id": 1457651,
+    "game_name": "3046621",
+    "game_guid": "3f2b9c1e-8a4d-4c6e-9b1a-2d5e7f8a9c0b",  # a 64-character hash for games since November 29, 2026
+    "count_winner_deck": 23,
+    "count_loser_deck": 19,
+    "is_public": True,
+    "conceded": False
 }
 ```
 
@@ -464,19 +403,23 @@ Always use `YYYY-MM-DD` format:
 - The limit resets at 00:00 UTC, so try again after that
 - Requesting the same file again counts again, so reuse files you've already downloaded
 
+### "API Error: 503"
+- The API couldn't check your key for a moment (the response says `AUTH_UNAVAILABLE`)
+- Your key is fine: wait a minute and try again
+
 ### "No data found"
 - **Make sure your date is within the last 180 days.** Older games are archived; if you need them, send me a message on Metafy
-- Try a different date range
+- Try a different date
 - Check that the format code is correct
 - Make sure there were games played on those dates
 
 ### "Download failed"
 - Check your internet connection
-- The download URL might have expired (try again)
+- Download links expire **2 minutes** after you request them. Run the script again to get a new link
 
 ## 📋 Requirements
 
-- Python 3.7 or higher
+- Python 3.8 or higher
 - Internet connection
 - Valid API key
 

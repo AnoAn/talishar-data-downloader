@@ -36,6 +36,7 @@ class TalisharDownloader:
         "13": "Competitive LL",
         "14": "Silver Age",
         "15": "Competitive Silver Age",
+        "16": "Open Silver Age",
         "-1": "Clash",
     }
 
@@ -122,7 +123,9 @@ class TalisharDownloader:
                     f"❌ CSV file not found for format {format_code}"
                     + (f" and date {date}" if date else "")
                 )
-                print("   Make sure the date is valid and data exists for that date")
+                print(
+                    "   Make sure the date is within the last 180 days and that games were played in that format on that day"
+                )
                 return None
             elif response.status_code == 400:
                 print(f"❌ Invalid parameters: {response.text}")
