@@ -69,7 +69,8 @@ That's it! Your data will be saved in the `data/` folder.
 talishar-data-downloader/
 ├── examples/
 │   ├── download_csv_single_day.py  # 👈 Start here: downloads one day
-│   └── download_date_range.py      # Downloads several days in a row
+│   ├── download_date_range.py      # Downloads several days in a row
+│   └── find_my_games.py            # Finds your own games in the downloaded files
 ├── src/
 │   └── talishar_downloader/        # The main code (you don't need to touch this)
 ├── data/                           # Your downloaded files go here (created on first download)
@@ -267,8 +268,9 @@ Each CSV file has 13 columns:
 - `format`: Game format code (see the Game Formats table above)
 - `deck1_id`, `deck2_id`: **Not available.** These columns are always `-`.
   The data contains no deck IDs (since March 2026), so you can ignore them.
-- `deck1_json`: First player's deck (JSON)
-- `deck2_json`: Second player's deck (JSON)
+- `deck1_json`: First player's deck (JSON). Since December 10, 2026 it includes
+  `ownerTag`, which lets you find your own games (see below).
+- `deck2_json`: Second player's deck (JSON), same fields
 - `created_at`: When the game was played
 - `count_winner_deck`: Cards left in the winner's deck when the game ended
 - `count_loser_deck`: Cards left in the loser's deck when the game ended
@@ -283,6 +285,48 @@ Each CSV file has 13 columns:
 > that date may still include the two columns, so if your code reads them, make
 > it work without them.
 
+### Find your own games (`ownerTag`)
+
+The data has no player names, but you can still find **your own** games. Every
+deck in `deck1_json` and `deck2_json` has an `ownerTag`: a 64-character code. On
+your decks, it's computed from your personal **stats key**, which only you have.
+It's different in every game, so nobody else can link your games together.
+
+1. **Copy your stats key:** on Talishar, open your profile, find the
+   **Stats key** section, and click **Copy key**. Your games are only tagged
+   when you play logged in and **both** of these Talishar settings are on:
+   **Share Stats With FaB Insights & FaBlazing** and **Share Stats With
+   FaBrary**. If either one is off, your games get a random tag that never
+   matches.
+2. **Download the days you played** (games from December 10, 2026 on), with
+   `download_csv_single_day.py` or `download_date_range.py`.
+3. **Run:**
+   ```bash
+   python examples/find_my_games.py
+   ```
+   It asks for your key (the typing is hidden), searches every file in `data/`,
+   prints your games, and saves them to `data/my_games.csv`. To skip the prompt,
+   add `TALISHAR_STATS_KEY=your_key` to your `.env` file. To search only some
+   files, pass them: `python examples/find_my_games.py data/talishar_games_2026-12-14_format_0.csv`.
+
+> **🔑 Keep your stats key private.** Anyone who has it can find your games.
+> Don't paste it into issues, chats or shared code.
+
+**In your own code**, a deck is yours when its tag matches
+HMAC-SHA256 of the row's `game_guid`, keyed with your stats key:
+
+```python
+import hashlib, hmac, json
+
+def is_mine(row, deck_column, stats_key):
+    deck = json.loads(row[deck_column])
+    expected = hmac.new(stats_key.encode(), row["game_guid"].encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(deck.get("ownerTag", ""), expected)
+```
+
+Decks of guests, of players who turned stats sharing off, and of games played
+before December 10, 2026 have a random tag or none, so they never match.
+
 ### Data changes
 
 Changes to the data, newest first. Each one is also announced as a
@@ -291,6 +335,7 @@ notified, see "Stay up to date" at the top of this page.
 
 | Date | Change |
 |---|---|
+| December 10, 2026 | New field `ownerTag` in `deck1_json` and `deck2_json`: find your own games with your Talishar stats key (see "Find your own games"). |
 | November 29, 2026 | `player1_name` and `player2_name` removed (see the note above). |
 | November 29, 2026 | `game_id` and `game_name` are empty for new games, because Talishar changed how it sends game IDs. Use `game_guid` to identify games. |
 | March 2026 | `deck1_id` and `deck2_id` are always `-`. Talishar stopped providing deck IDs. |
@@ -326,6 +371,7 @@ game_data_example = {
         "playerHero": "cindra_dracai_of_retribution",
         "opposingHero": "oscilio_constella_intelligence",
         "totalDamageDealt": 36,
+        "ownerTag": "9c1e...",  # 64 characters; games since December 10, 2026 (see "Find your own games")
         ...
     },
     
